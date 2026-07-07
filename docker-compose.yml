@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: inec_sri_bi_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-inec_sri_bi}
+      POSTGRES_USER: ${POSTGRES_USER:-inec_sri_bi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inec_sri_bi}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+
+  metabase:
+    image: metabase/metabase:v0.51.4
+    container_name: inec_sri_bi_metabase
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "${METABASE_PORT:-3000}:3000"
+    volumes:
+      - metabase_data:/metabase-data
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+
+volumes:
+  pgdata:
+  metabase_data:
